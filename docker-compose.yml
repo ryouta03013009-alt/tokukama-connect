@@ -1,0 +1,37 @@
+# Connect 2.0 / tokukama 自己ホスト用
+# 使い方: cp .env.example .env して編集 → docker compose up -d --build
+services:
+  app:
+    build: .
+    container_name: tokukama-connect
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      # 公開URL（例: https://tokukama.com）。未設定でも動作する
+      PUBLIC_URL: "${PUBLIC_URL:-}"
+      # リバースプロキシ背後の場合は .env で TRUST_PROXY=1
+      TRUST_PROXY: "${TRUST_PROXY:-0}"
+      # 初期サイト管理人のメール。.env にのみ書き、公開しないこと
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-}"
+      DATA_DIR: "/app/data"
+      UPLOAD_DIR: "/app/uploads"
+      MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-25}"
+      # 以下は任意（未設定時は該当機能が理由表示で無効化）
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+      SMTP_URL: "${SMTP_URL:-}"
+      TURN_URL: "${TURN_URL:-}"
+      TURN_USERNAME: "${TURN_USERNAME:-}"
+      TURN_CREDENTIAL: "${TURN_CREDENTIAL:-}"
+      AI_API_KEY: "${AI_API_KEY:-}"
+      AI_API_URL: "${AI_API_URL:-}"
+    volumes:
+      - tokukama-data:/app/data
+      - tokukama-uploads:/app/uploads
+
+volumes:
+  tokukama-data:
+  tokukama-uploads:

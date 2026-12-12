@@ -1,0 +1,23 @@
+# 依存関係・ビルド成果物
+node_modules/
+dist/
+
+# 環境変数（実メール・実キーを含むため絶対にコミットしない）
+.env
+.env.*
+!.env.example
+
+# 実データ（DB・アップロード実ファイル）
+data/
+uploads/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ログ・一時ファイル
+*.log
+npm-debug.log*
+.DS_Store

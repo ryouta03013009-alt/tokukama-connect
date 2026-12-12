@@ -1,0 +1,48 @@
+# Connect 2.0 / tokukama — Render 無料枠想定の Blueprint 定義
+# 使い方: Render ダッシュボードで New → Blueprint からこのリポジトリを選択。
+# 注意（無料枠の制限）:
+#   - 一定時間アクセスがないとスリープし、次回アクセス時に起動待ちが発生する
+#   - 永続ディスクは無料枠では使えないため付けていない。
+#     → 再デプロイ・再起動で data/（SQLite）と uploads/ が消える。
+#       本番運用では Supabase 移行（supabase/schema.sql）か
+#       有料ディスク／外部ストレージへの切り替えが必要。
+#   - 帯域・ビルド時間・CPU/メモリに上限がある
+# 有料契約が必要な設定はデフォルトにしていない。
+services:
+  - type: web
+    name: tokukama-connect
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      # Render が PORT を注入する。アプリは PORT 環境変数で待ち受ける
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      # 初期サイト管理人のメール。ダッシュボードで入力（リポジトリに書かない）
+      - key: ADMIN_EMAIL
+        sync: false
+      # 公開URL（カスタムドメイン接続後に https://tokukama.com 等を設定）
+      - key: PUBLIC_URL
+        sync: false
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      # 以下は任意（未設定時は該当機能が理由表示で無効化）。必要な場合のみ入力
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: SMTP_URL
+        sync: false
+      - key: TURN_URL
+        sync: false
+      - key: TURN_USERNAME
+        sync: false
+      - key: TURN_CREDENTIAL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_API_URL
+        sync: false

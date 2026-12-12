@@ -1,0 +1,7 @@
+# Cloudflare Pages 設定（静的フロント配信専用）
+# バックエンドAPIは別ホスト（Render/自己ホスト等）に置き、
+# ビルド時環境変数 VITE_API_BASE_URL で接続先を指定してください。
+# デプロイ例: npx wrangler pages deploy dist --project-name tokukama-connect
+name = "tokukama-connect"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-01-01"

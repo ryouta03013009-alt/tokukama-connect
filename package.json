@@ -1,0 +1,31 @@
+{
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.6.0",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.4"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "name": "tokukama-connect",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "start": "node --env-file-if-exists=.env server/index.mjs",
+    "test": "node tests/e2e.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:serverless": "node tests/serverless.mjs"
+  },
+  "type": "module",
+  "version": "2.0.0"
+}
