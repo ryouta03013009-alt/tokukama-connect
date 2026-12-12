@@ -66,8 +66,8 @@ function Avatar({ user, size = 40, showStatus = false, onClick }: Any) {
 }
 function Modal({ title, onClose, children, wide }: Any) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style={{ background: 'rgba(0,0,0,.6)' }} onClick={onClose}>
-      <div className="card fade-up w-full max-h-[92dvh] overflow-y-auto rounded-b-none sm:rounded-b-2xl" style={{ maxWidth: wide ? 860 : 520, background: 'var(--bg2)' }} onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" style={{ background: 'rgba(0,0,0,.6)' }} onClick={onClose}>
+      <div className="card modal-panel w-full max-h-[92dvh] overflow-y-auto rounded-b-none sm:rounded-b-2xl" style={{ maxWidth: wide ? 860 : 520, background: 'var(--bg2)' }} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 sticky top-0 z-10" style={{ background: 'var(--bg2)', borderBottom: '1px solid var(--border)' }}>
           <h2 className="font-bold text-lg">{title}</h2>
           <button className="icon-btn" onClick={onClose} aria-label="閉じる">✕</button>
@@ -142,10 +142,10 @@ function Auth({ config, onAuthed, inviteCode }: Any) {
     setBusy(false);
   };
   return (
-    <div className="min-h-dvh flex items-center justify-center p-4" style={{ background: 'radial-gradient(1000px 600px at 20% 0%, color-mix(in srgb, var(--accent) 35%, transparent), transparent), radial-gradient(800px 500px at 90% 100%, color-mix(in srgb, var(--accent2) 28%, transparent), transparent), var(--bg)' }}>
-      <div className="w-full max-w-md fade-up">
+    <div className="auth-bg min-h-dvh flex items-center justify-center p-4" style={{ background: 'radial-gradient(1000px 600px at 20% 0%, color-mix(in srgb, var(--accent) 35%, transparent), transparent), radial-gradient(800px 500px at 90% 100%, color-mix(in srgb, var(--accent2) 28%, transparent), transparent), var(--bg)' }}>
+      <div className="w-full max-w-md auth-card">
         <div className="flex flex-col items-center mb-6 gap-2">
-          <Logo size={72} />
+          <span className="auth-logo"><Logo size={72} /></span>
           <h1 className="text-3xl font-black tracking-tight">tokukama <span style={{ color: 'var(--accent2)' }}>Connect</span></h1>
           <p className="text-sm" style={{ color: 'var(--muted)' }}>サーバー、チャット、通話でつながるコミュニティ</p>
           {inviteCode && <div className="chip" style={{ color: 'var(--text)' }}>🎟️ 招待リンクから参加しようとしています。ログイン後に確認画面が表示されます。</div>}
@@ -271,7 +271,7 @@ function MessageItem({ msg, onReply, reload, canManage, customEmojis }: Any) {
   const reactions = asArray(msg.reactions, 'reactions');
   const run = async (fn: () => Promise<Any>, ok?: string) => { try { await fn(); if (ok) app.toast(ok); reload?.(); } catch (e: Any) { app.toast(e.message, 'error'); } };
   return (
-    <div className="msg-row relative px-3 sm:px-4 py-2 flex gap-3">
+    <div className="msg-row msg-in relative px-3 sm:px-4 py-2 flex gap-3">
       {isSystem
         ? <div className="flex-none w-10 h-10 rounded-full flex items-center justify-center text-lg" style={{ background: 'var(--bg3)' }}>🤖</div>
         : <Avatar user={author} size={40} onClick={() => app.setProfile(author)} />}
@@ -302,7 +302,7 @@ function MessageItem({ msg, onReply, reload, canManage, customEmojis }: Any) {
         {reactions.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-1.5">
             {reactions.map((r: Any, i: number) => (
-              <button key={i} className="chip" style={{ padding: '.25rem .6rem', fontSize: '.85rem', border: `1px solid ${r.me || r.reacted ? 'var(--accent)' : 'transparent'}`, background: r.me || r.reacted ? 'color-mix(in srgb, var(--accent) 25%, transparent)' : 'var(--bg3)', color: 'var(--text)' }}
+              <button key={i} className="chip reaction-chip" style={{ padding: '.25rem .6rem', fontSize: '.85rem', border: `1px solid ${r.me || r.reacted ? 'var(--accent)' : 'transparent'}`, background: r.me || r.reacted ? 'color-mix(in srgb, var(--accent) 25%, transparent)' : 'var(--bg3)', color: 'var(--text)' }}
                 onClick={() => run(() => post(`/api/messages/${msg.id}/react`, { emoji: r.emoji }))}>
                 {String(r.emoji).startsWith('http') || String(r.emoji).startsWith('/') ? <img src={resolveUrl(r.emoji)} alt="" className="w-5 h-5 inline" /> : r.emoji} {r.count ?? r.userIds?.length ?? ''}
               </button>
@@ -310,8 +310,8 @@ function MessageItem({ msg, onReply, reload, canManage, customEmojis }: Any) {
           </div>
         )}
         {showEmoji && (
-          <div className="card inline-flex flex-wrap gap-1 p-2 mt-2" style={{ background: 'var(--bg3)' }}>
-            {EMOJIS.map((e) => <button key={e} className="icon-btn text-xl" onClick={() => { setShowEmoji(false); run(() => post(`/api/messages/${msg.id}/react`, { emoji: e })); }}>{e}</button>)}
+          <div className="card pop-in inline-flex flex-wrap gap-1 p-2 mt-2" style={{ background: 'var(--bg3)' }}>
+            {EMOJIS.map((e) => <button key={e} className="icon-btn emoji-btn text-xl" onClick={() => { setShowEmoji(false); run(() => post(`/api/messages/${msg.id}/react`, { emoji: e })); }}>{e}</button>)}
             {(customEmojis || []).map((e: Any) => <button key={e.id} className="icon-btn" title={e.name} onClick={() => { setShowEmoji(false); run(() => post(`/api/messages/${msg.id}/react`, { emoji: e.url })); }}><img src={resolveUrl(e.url)} alt={e.name} className="w-6 h-6" /></button>)}
           </div>
         )}
@@ -472,7 +472,7 @@ function ChatView({ channel, dm, server, members, canManage, customEmojis }: Any
       </div>
       <div className="px-3 sm:px-4 pb-3 flex-none relative">
         <div className="h-5 text-xs" style={{ color: 'var(--muted)' }}>
-          {typingUsers.length > 0 && <span>{typingUsers.map((u) => uname(u)).join('、')} が入力中<span className="typing-dot">…</span></span>}
+          {typingUsers.length > 0 && <span>{typingUsers.map((u) => uname(u)).join('、')} が入力中<span className="typing-dots" aria-hidden="true"><i /><i /><i /></span></span>}
         </div>
         {replyTo && (
           <div className="flex items-center gap-2 text-sm rounded-t-lg px-3 py-1.5" style={{ background: 'var(--bg3)', color: 'var(--muted)' }}>
@@ -487,7 +487,7 @@ function ChatView({ channel, dm, server, members, canManage, customEmojis }: Any
           </div>
         )}
         {mentionCandidates.length > 0 && (
-          <div className="card absolute left-4 bottom-full mb-1 p-1 z-20 w-64" style={{ background: 'var(--bg3)' }}>
+          <div className="card pop-in absolute left-4 bottom-full mb-1 p-1 z-20 w-64" style={{ background: 'var(--bg3)' }}>
             {mentionCandidates.map((u: Any) => (
               <button key={uid(u)} className="navitem" onClick={() => setText(text.replace(/@[A-Za-z0-9_.\-]*$/, '@' + u.username + ' '))}>
                 <Avatar user={u} size={26} /><span className="truncate">{uname(u)} <span style={{ color: 'var(--muted)' }}>@{u.username}</span></span>
@@ -496,12 +496,12 @@ function ChatView({ channel, dm, server, members, canManage, customEmojis }: Any
           </div>
         )}
         {emojiOpen && (
-          <div className="card absolute right-4 bottom-full mb-1 p-2 z-20 flex flex-wrap gap-1 max-w-xs" style={{ background: 'var(--bg3)' }}>
-            {EMOJIS.concat(['😀', '😎', '🥳', '😴', '🫡', '💪', '🌸', '⭐']).map((e) => <button key={e} className="icon-btn text-xl" onClick={() => setText(text + e)}>{e}</button>)}
+          <div className="card pop-in absolute right-4 bottom-full mb-1 p-2 z-20 flex flex-wrap gap-1 max-w-xs" style={{ background: 'var(--bg3)' }}>
+            {EMOJIS.concat(['😀', '😎', '🥳', '😴', '🫡', '💪', '🌸', '⭐']).map((e) => <button key={e} className="icon-btn emoji-btn text-xl" onClick={() => setText(text + e)}>{e}</button>)}
             {(customEmojis || []).map((e: Any) => <button key={e.id} className="icon-btn" title={e.name} onClick={() => setText(text + ` :${e.name}: `)}><img src={resolveUrl(e.url)} alt={e.name} className="w-6 h-6" /></button>)}
           </div>
         )}
-        <div className="flex items-end gap-1.5 rounded-xl px-2 py-1.5" style={{ background: 'var(--bg3)', border: '1px solid var(--border)' }}>
+        <div className="composer flex items-end gap-1.5 rounded-xl px-2 py-1.5" style={{ background: 'var(--bg3)', border: '1px solid var(--border)' }}>
           <button className="icon-btn" title={`ファイルを添付（最大${app.config?.maxUploadMb || 25}MB）`} disabled={uploading} onClick={async () => {
             setUploading(true);
             const r = await pickUpload(app.toast, '*/*');
@@ -1134,7 +1134,7 @@ function ServerView({ serverId, channelId }: Any) {
       </main>
       <aside className="hidden lg:block w-60 flex-none min-h-0" style={{ background: 'var(--bg2)', borderLeft: '1px solid var(--border)' }}>{memberList}</aside>
       {app.membersOpen && (
-        <div className="fixed inset-y-0 right-0 z-40 w-72 lg:hidden" style={{ background: 'var(--bg2)', borderLeft: '1px solid var(--border)' }}>
+        <div className="drawer-in fixed inset-y-0 right-0 z-40 w-72 lg:hidden" style={{ background: 'var(--bg2)', borderLeft: '1px solid var(--border)' }}>
           <div className="flex justify-between items-center px-3 py-2"><b>メンバー</b><button className="icon-btn" onClick={() => app.setMembersOpen(false)}>✕</button></div>
           {memberList}
         </div>
@@ -1161,7 +1161,7 @@ function ServerSidebar({ server, categories, textChannels, voiceChannels, curren
             {textChannels.filter((c: Any) => (c.category || '') === cat).map((c: Any) => (
               <button key={c.id} className={`navitem ${current?.id === c.id ? 'active' : ''}`} onClick={() => app.openServer(server.id, c.id)}>
                 <span>{CHANNEL_ICON[c.type] || '#'}</span><span className="truncate flex-1">{c.name}</span>
-                {!!app.unread?.channels?.[c.id] && <span className="chip" style={{ background: 'var(--danger)', color: '#fff' }}>{app.unread.channels[c.id]}</span>}
+                {!!app.unread?.channels?.[c.id] && <span className="chip badge-pop" style={{ background: 'var(--danger)', color: '#fff' }}>{app.unread.channels[c.id]}</span>}
               </button>
             ))}
           </div>
@@ -2258,21 +2258,21 @@ export default function App() {
         )}
         <div className="flex flex-1 min-h-0">
           {/* サーバーレール */}
-          <nav className="hidden sm:flex flex-col items-center gap-2 py-3 w-[72px] flex-none overflow-y-auto" style={{ background: 'var(--rail)' }}>
-            <button title="ホーム" onClick={() => setView({ kind: 'home' })} className="rounded-2xl hover:rounded-xl transition-all" style={{ outline: view.kind === 'home' ? '2px solid var(--accent2)' : 'none' }}><Logo size={48} /></button>
+          <nav className="rail hidden sm:flex flex-col items-center gap-2 py-3 w-[72px] flex-none overflow-y-auto" style={{ background: 'var(--rail)' }}>
+            <button aria-label="ホーム" data-label="ホーム" onClick={() => setView({ kind: 'home' })} className={`rail-btn rail-home ${view.kind === 'home' ? 'rail-active' : ''}`}><Logo size={48} /></button>
             <div className="w-8" style={{ borderTop: '2px solid var(--border)' }} />
             {servers.map((s) => (
-              <button key={s.id} title={s.name} onClick={() => openServer(s.id)}
-                className="relative w-12 h-12 rounded-full hover:rounded-2xl transition-all flex items-center justify-center font-black text-white flex-none overflow-hidden"
-                style={{ background: 'var(--accent)', outline: view.kind === 'server' && String(view.serverId) === String(s.id) ? '2px solid var(--accent2)' : 'none' }}>
+              <button key={s.id} aria-label={s.name} data-label={s.name} onClick={() => openServer(s.id)}
+                className={`rail-btn w-12 h-12 flex items-center justify-center font-black text-white flex-none ${view.kind === 'server' && String(view.serverId) === String(s.id) ? 'rail-active' : ''}`}
+                style={{ background: 'var(--accent)' }}>
                 {s.iconUrl ? <img src={resolveUrl(s.iconUrl)} alt={s.name} className="w-full h-full object-cover" /> : (s.name || '?').slice(0, 2)}
               </button>
             ))}
-            <button title="サーバーを作成" onClick={() => setCreateServerOpen(true)} className="w-12 h-12 rounded-full flex items-center justify-center text-2xl flex-none" style={{ background: 'var(--bg3)', color: 'var(--accent2)' }}>＋</button>
-            <button title="Discover" onClick={() => setView({ kind: 'discover' })} className="w-12 h-12 rounded-full flex items-center justify-center text-xl flex-none" style={{ background: 'var(--bg3)' }}>🧭</button>
+            <button aria-label="サーバーを作成" data-label="サーバーを作成" onClick={() => setCreateServerOpen(true)} className="rail-btn rail-action w-12 h-12 flex items-center justify-center text-2xl flex-none" style={{ background: 'var(--bg3)', color: 'var(--accent2)' }}>＋</button>
+            <button aria-label="Discover" data-label="Discover" onClick={() => setView({ kind: 'discover' })} className={`rail-btn rail-action w-12 h-12 flex items-center justify-center text-xl flex-none ${view.kind === 'discover' ? 'rail-active' : ''}`} style={{ background: 'var(--bg3)' }}>🧭</button>
             <span className="flex-1" />
-            {me.isSiteAdmin && <button title="サイト管理" onClick={() => setView({ kind: 'admin' })} className="w-12 h-12 rounded-full flex items-center justify-center text-xl flex-none" style={{ background: 'var(--bg3)' }}>🛡️</button>}
-            <button title="設定" onClick={() => setView({ kind: 'settings' })} className="w-12 h-12 rounded-full flex items-center justify-center text-xl flex-none" style={{ background: 'var(--bg3)' }}>⚙️</button>
+            {me.isSiteAdmin && <button aria-label="サイト管理" data-label="サイト管理" onClick={() => setView({ kind: 'admin' })} className={`rail-btn rail-action w-12 h-12 flex items-center justify-center text-xl flex-none ${view.kind === 'admin' ? 'rail-active' : ''}`} style={{ background: 'var(--bg3)' }}>🛡️</button>}
+            <button aria-label="設定" data-label="設定" onClick={() => setView({ kind: 'settings' })} className={`rail-btn rail-action w-12 h-12 flex items-center justify-center text-xl flex-none ${view.kind === 'settings' ? 'rail-active' : ''}`} style={{ background: 'var(--bg3)' }}>⚙️</button>
           </nav>
 
           {/* リストペイン */}
@@ -2284,7 +2284,7 @@ export default function App() {
               {navItems.map(([kind, icon, label, badge]) => (
                 <button key={kind} className={`navitem ${view.kind === kind ? 'active' : ''}`} onClick={() => setView({ kind })}>
                   <span>{icon}</span><span className="flex-1">{label}</span>
-                  {!!badge && <span className="chip" style={{ background: 'var(--danger)', color: '#fff' }}>{badge}</span>}
+                  {!!badge && <span className="chip badge-pop" style={{ background: 'var(--danger)', color: '#fff' }}>{badge}</span>}
                 </button>
               ))}
               <div className="flex items-center px-2 pt-4 pb-1">
@@ -2310,7 +2310,7 @@ export default function App() {
                   {dmPeer(dm) && !(dm.users || dm.members || []).length ? null : null}
                   <Avatar user={dmPeer(dm) || { displayName: dmName(dm) }} size={30} showStatus={!!dmPeer(dm)} />
                   <span className="truncate flex-1">{dmName(dm)}</span>
-                  {!!(unread.dms?.[dm.id] || dm.unread) && <span className="chip" style={{ background: 'var(--danger)', color: '#fff' }}>{unread.dms?.[dm.id] || dm.unread}</span>}
+                  {!!(unread.dms?.[dm.id] || dm.unread) && <span className="chip badge-pop" style={{ background: 'var(--danger)', color: '#fff' }}>{unread.dms?.[dm.id] || dm.unread}</span>}
                 </button>
               ))}
             </div>
@@ -2338,7 +2338,7 @@ export default function App() {
           </aside>
 
           {/* メイン */}
-          <main className={`${mobilePane === 'main' ? 'flex' : 'hidden'} sm:flex flex-1 min-w-0 min-h-0 flex-col`} style={{ background: 'var(--bg)' }}>
+          <main key={`${view.kind}-${view.serverId || ''}-${view.dm?.id || ''}`} className={`view-fade ${mobilePane === 'main' ? 'flex' : 'hidden'} sm:flex flex-1 min-w-0 min-h-0 flex-col`} style={{ background: 'var(--bg)' }}>
             {view.kind === 'home' && <Home />}
             {view.kind === 'discover' && <Discover />}
             {view.kind === 'board' && <Board />}
@@ -2363,8 +2363,8 @@ export default function App() {
             ['⚙️', '設定', () => setView({ kind: 'settings' }), view.kind === 'settings'],
           ].map(([icon, label, fn, active]: Any) => (
             <button key={label} className="flex-1 flex flex-col items-center py-2 text-xs relative" style={{ color: active ? 'var(--accent2)' : 'var(--muted)' }} onClick={fn}>
-              <span className="text-xl">{icon}</span>{label}
-              {label === '通知' && unreadNotifs > 0 && <span className="absolute top-1 right-1/4 chip" style={{ background: 'var(--danger)', color: '#fff' }}>{unreadNotifs}</span>}
+              <span className={`text-xl ${active ? 'nav-pop' : ''}`}>{icon}</span>{label}
+              {label === '通知' && unreadNotifs > 0 && <span className="absolute top-1 right-1/4 chip badge-pop" style={{ background: 'var(--danger)', color: '#fff' }}>{unreadNotifs}</span>}
             </button>
           ))}
         </nav>
